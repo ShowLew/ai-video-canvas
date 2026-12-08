@@ -69,38 +69,27 @@ pnpm build          # 产出 lib/index.js 与 lib/client.js
 
 ## 快速开始
 
-```bash
-# 1. 起一个本地授权服务（演示 / 自托管两用）
-node scripts/license-server.mjs --genkey   # 打印密钥对；公钥贴进 src/license.ts
-node scripts/license-server.mjs            # 监听 127.0.0.1:8787
+1. **向管理员要一枚授权码。** 格式是 `AVC-XXXX-XXXX-XXXX`，里面带着你的方案：开了哪些功能、
+   同时能跑几路生成、一个项目能放多少镜头。**不需要自己部署任何服务** —— 授权服务由管理员维护。
+2. **打开画布**：侧栏入口，或「设置 → AI 视频画布」。
+3. **粘贴授权码**到「授权」页，点**保存并校验**。校验通过后页面会显示方案、功能位、并发与到期时间。
+4. **新建项目、粘剧本、点「拆分镜」。** 你会拿到一组镜头卡，景别、机位、运镜、时长都已经填好。
 
-# 2. 签发一枚授权码
-node scripts/issue-license.mjs --subject "某某工作室" --days 365 --plan pro
-```
-
-把打印出的 `AVC-XXXX-XXXX-XXXX` 粘进插件「授权」页，点**保存并校验**。
-
-授权服务器地址可以写在插件配置里，也可以直接在那页填（页面值优先，存在 `license.json`）：
-
-```yaml
-- id: llm-ai-video-canvas
-  config:
-    licenseServerUrl: https://license.example.com
-    licenseGraceDays: 7
-    licenseCheckHours: 6
-```
+校验不通过时，看[授权问题排查](#授权问题排查)。
 
 ## 配置项
 
 | 键 | 默认 | 含义 |
 |---|---|---|
-| `licenseServerUrl` | `''` | 授权服务器地址。留空表示**只验本地令牌** —— 断网可用，但无法续期。 |
+| `licenseServerUrl` | `''` | 授权校验地址，由管理员在分发时配置。为空表示只校验本地令牌（断网可用，但无法续期）。 |
 | `licenseGraceDays` | `7` | 到期后的宽限天数：这期间功能照常、并发压到 1。 |
 | `licenseCheckHours` | `6` | 定时复核间隔。 |
 | `defaultConcurrency` | `3` | 默认并发生成数。仍然受授权里的 `maxConcurrent` 限制。 |
 | `models` | `[]` | 要暴露的厂商模型。内置的本机预览始终可用。 |
 | `vendors` | `[]` | 厂商通道：提交地址、鉴权、以及取任务 id / 产物地址的字段路径。 |
 | `ffmpegPath` | `''` | 显式指定 ffmpeg 路径。留空则从常见位置自动探测。 |
+
+授权相关的几个键是给**管理员自建授权服务**用的，见[维护说明](docs/MAINTAINING.md)。日常使用者只需要一枚授权码。
 
 ### 接真厂商
 
@@ -123,22 +112,25 @@ node scripts/issue-license.mjs --subject "某某工作室" --days 365 --plan pro
 
 三种返回形态都接受：直接回 `url`、回 `taskId` 后轮询、回内联 `data:` 地址。
 
-## 授权模型
+## 授权
 
-插件不读本地布尔开关，只认**服务器签名的令牌**：
+**用这个插件不需要你跑任何服务。** 管理员负责签发授权码并维护授权服务；你装上插件、粘贴授权码即可。
+
+插件不读本地布尔开关，只认**授权服务签名的令牌**：
 
 | 层 | 谁来判 | 判什么 |
 |---|---|---|
 | 令牌 | 本地验签（内置公钥） | 到期时间、功能位、并发、镜头上限、积分 |
-| 周期复核 | 授权服务器 | 续期、换套餐、撤销 |
+| 周期复核 | 授权服务 | 续期、换套餐、撤销 |
 | 宽限期 | 本地（令牌 `exp` + 配置天数） | 到期后 N 天功能照常、并发压到 1 |
 
-断网不等于绕过：令牌没过期就照常可用，过期了本地也算得出来；服务器挂了也不会让所有人一起过期。
-功能位在宿主侧**逐个路由**校验（`402 feature-locked`），所以改了前端也解锁不了写操作。
+断网**不会**导致被锁：没过期的令牌离线照常可用，过期的本地也算得出来。所以掉线不会打断你的工作，
+授权服务故障也不会让所有人一起过期。功能位在宿主侧**逐个路由**校验（`402 feature-locked`），
+不只是页面把按钮置灰 —— 改了前端，写操作照样被拒。
+
+授权码会定期复核。续期或换方案后，粘上新授权码点**保存并校验**即可，项目数据不受影响。
 
 ### 方案
-
-`scripts/issue-license.mjs` 内置三档，功能位可逐项覆盖（`--features storyboard,assets,…`）：
 
 | 方案 | 拆分镜 | 资产库 | 并发生成 | 时间轴 | 反解析 | 多模型路由 | 并发 | 镜头上限 |
 |---|---|---|---|---|---|---|---|---|
@@ -146,27 +138,17 @@ node scripts/issue-license.mjs --subject "某某工作室" --days 365 --plan pro
 | standard | ✓ | ✓ | ✓ | ✓ | | | 2 | 200 |
 | pro | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 4 | 2000 |
 
-### 换自己的授权服务器
+没有授权码时仍然可以：打开已有项目、看全部字段、导出。新建、拆分、编辑、生成需要方案里包含对应功能位。
 
-只要实现这三个端点就能直接替换 `scripts/license-server.mjs`：
+### 授权问题排查
 
-| 端点 | 用途 |
+| 页面显示 | 含义 |
 |---|---|
-| `POST /v1/verify` | `{ key, product?, force? }` → `{ token, exp, plan, features }`；失败回 `{ error, message }`，撤销 / 停机用 `401` / `403` |
-| `GET /v1/health` | 探活 |
-| `GET /v1/public-key` | 可选；只用于人工核对服务器私钥与插件内置公钥是否一对 |
-
-令牌格式固定为：
-
-```
-base64url(JSON payload) + "." + base64url(Ed25519 对 payload 字节的签名)
-```
-
-payload 字段：`v / sub / plan / exp / iat / features / maxConcurrent / maxShots / credits / jti`。
-**`exp` 是毫秒时间戳**，base64url **不带填充 `=`**。
-
-对齐方式：拿服务器的 `/v1/public-key` 和 `src/license.ts` 里的 `LICENSE_PUBLIC_KEY_PEM` 比。
-不一致时插件会报「令牌验签失败」—— 这几乎总是因为服务器用了新生成的密钥对。
+| *尚未配置授权码* | 在「授权」页粘贴管理员给你的授权码。 |
+| *授权码无效或已过期* | 码不认识、被撤销，或已过到期时间。找管理员要一枚当前有效的。 |
+| *授权令牌验签失败* | 授权服务换过签名密钥，而当前这个构建仍信任旧公钥。换一枚码没用，需要更新到新构建。 |
+| *联网校验失败* | 只是网络问题。没过期的令牌照常可用，继续干活，稍后会自动复核。 |
+| *已到期，续费宽限期还剩 N 天* | 功能照常，但并发被压到 1。续费后即可恢复。 |
 
 ## HTTP 接口
 
@@ -260,13 +242,12 @@ src/
 
 ```bash
 pnpm typecheck && pnpm typecheck:client
-
-node scripts/check-client.mjs                  # 客户端 bundle 加载、插槽注册、中英文字典对齐
-
-node scripts/license-server.mjs --port 8787    # 另开一个终端
-node scripts/issue-license.mjs --subject 自检 --days 7 --plan pro
-AVC_KEY=AVC-XXXX-XXXX-XXXX node e2e-check.mjs  # 宿主端端到端
+node scripts/check-client.mjs   # 客户端 bundle 加载、插槽注册、中英文字典对齐
+node e2e-check.mjs              # 宿主端端到端
 ```
+
+`e2e-check.mjs` 会走授权链路，所以需要授权服务和一枚授权码。贡献者在本地起一套即可，见
+[维护说明](docs/MAINTAINING.md#running-it)。**日常使用不需要跑这些。**
 
 `e2e-check.mjs` 用一个最小的 `webServer` 替身驱动**真的路由、真的落盘、真的队列**，不需要 DSH 宿主。
 这个替身对**重复路由注册会抛错**，和真实 `WebServer.register` 一致。这不是洁癖：一次重复注册

@@ -71,39 +71,31 @@ Once loaded you get:
 
 ## Quick start
 
-```bash
-# 1. Run a local license server (demo / self-hosted)
-node scripts/license-server.mjs --genkey   # prints a key pair; paste the public key into src/license.ts
-node scripts/license-server.mjs            # serves on 127.0.0.1:8787
+1. **Get a license key from your administrator.** Keys look like `AVC-XXXX-XXXX-XXXX` and carry your
+   plan: which features are enabled, how many generations may run at once, and how many shots a project
+   can hold. There is nothing to deploy — your administrator runs the license service.
+2. **Open the canvas** from the sidebar, or from **Settings → AI Video Canvas**.
+3. **Paste the key** into the **License** page and press **Save and verify**. The page shows your plan,
+   feature flags, concurrency and expiry as soon as it verifies.
+4. **Create a project, paste a script, press Split.** You get shot cards with size, angle, movement and
+   duration already filled in.
 
-# 2. Issue a key
-node scripts/issue-license.mjs --subject "Your Studio" --days 365 --plan pro
-```
-
-Paste the printed `AVC-XXXX-XXXX-XXXX` into the plugin's **License** page and hit **Save and verify**.
-
-The server address can be set in the plugin config or directly on that page (the page value wins and is
-persisted to `license.json`):
-
-```yaml
-- id: llm-ai-video-canvas
-  config:
-    licenseServerUrl: https://license.example.com
-    licenseGraceDays: 7
-    licenseCheckHours: 6
-```
+If verification fails, see [Troubleshooting](#troubleshooting).
 
 ## Configuration
 
 | Key | Default | Meaning |
 |---|---|---|
-| `licenseServerUrl` | `''` | License server base URL. Empty means *verify the local token only* — works offline, but cannot renew. |
+| `licenseServerUrl` | `''` | Where license keys are verified, configured by your administrator. Empty means *verify the local token only* — works offline, but cannot renew. |
 | `licenseGraceDays` | `7` | Days after expiry during which features keep working and concurrency is capped at 1. |
-| `licenseCheckHours` | `6` | Periodic re-check interval. |
+| `licenseCheckHours` | `6` | How often the key is re-checked. |
 | `defaultConcurrency` | `3` | Default generation concurrency. The license's `maxConcurrent` still caps it. |
 | `models` | `[]` | Vendor models to expose. The built-in local preview is always available. |
 | `vendors` | `[]` | Vendor channels: endpoint, auth, and the field paths to pull the task id / artifact URL from. |
 | `ffmpegPath` | `''` | Explicit ffmpeg path. Empty means auto-detect from common locations. |
+
+The license-related keys are for administrators running their own license service — see
+[Maintaining](docs/MAINTAINING.md). Day-to-day users only need a key.
 
 ### Connecting a real vendor
 
@@ -126,24 +118,28 @@ No code changes — describe the channel in config:
 
 Three response shapes are accepted: a direct `url`, a `taskId` to poll, or an inline `data:` URI.
 
-## Licensing model
+## Licensing
 
-The plugin never reads a local boolean switch. It only trusts a **token signed by your server**:
+**You do not need to run anything to use this plugin.** Your administrator issues a key and runs the
+license service; you install the plugin and paste the key in.
+
+The plugin never reads a local boolean switch. It only trusts a **token signed by the license service**:
 
 | Layer | Decided by | Checks |
 |---|---|---|
 | Token | Local signature check (built-in public key) | Expiry, feature flags, concurrency, shot cap, credits |
-| Periodic re-check | License server | Renewal, plan change, revocation |
+| Periodic re-check | License service | Renewal, plan change, revocation |
 | Grace period | Local (`exp` in the token + configured days) | Features keep working for N days; concurrency capped at 1 |
 
-Being offline is not a bypass: an unexpired token keeps working, and an expired one is detectable
-locally. A dead server does not expire everyone at once. Feature flags are enforced **per route** on the
-host side (`402 feature-locked`), so patching the front end does not unlock writes.
+Being offline is never a lockout: an unexpired token stays valid without a network, and an expired one is
+detectable locally. So a dropped connection does not stop your work, and a license service outage does not
+expire everyone at once. Feature flags are enforced **per route** on the host, not just greyed out in the
+UI (`402 feature-locked`), so writes stay blocked even if someone patches the front end.
+
+Keys are re-checked on a schedule. If you renew or change plans, paste the new key and press
+**Save and verify**; your project data is untouched.
 
 ### Plans
-
-`scripts/issue-license.mjs` ships three tiers; features can be overridden per key with
-`--features storyboard,assets,…`:
 
 | Plan | Storyboard | Assets | Generate | Timeline | Reverse parse | Model routing | Concurrency | Shot cap |
 |---|---|---|---|---|---|---|---|---|
@@ -151,28 +147,18 @@ host side (`402 feature-locked`), so patching the front end does not unlock writ
 | standard | ✓ | ✓ | ✓ | ✓ | | | 2 | 200 |
 | pro | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 4 | 2000 |
 
-### Using your own license server
+Without a key you can still open existing projects, read every field, and export. Creating, splitting,
+editing and generating need a key whose plan includes the corresponding feature.
 
-Any implementation works if it speaks three endpoints:
+### Troubleshooting
 
-| Endpoint | Purpose |
+| The page says | What it means |
 |---|---|
-| `POST /v1/verify` | `{ key, product?, force? }` → `{ token, exp, plan, features }`; failures return `{ error, message }`, revocation/suspension use `401`/`403` |
-| `GET /v1/health` | Liveness |
-| `GET /v1/public-key` | Optional; only to check by hand that the server's private key matches the plugin's built-in public key |
-
-Token format is fixed:
-
-```
-base64url(JSON payload) + "." + base64url(Ed25519 signature over the payload bytes)
-```
-
-Payload fields: `v / sub / plan / exp / iat / features / maxConcurrent / maxShots / credits / jti`.
-**`exp` is a millisecond timestamp**, and base64url is **unpadded**.
-
-To verify alignment, compare your server's `/v1/public-key` with `LICENSE_PUBLIC_KEY_PEM` in
-`src/license.ts`. If they differ, the plugin reports "token signature verification failed" — that almost
-always means the server generated a fresh key pair.
+| *No license key configured* | Paste the key from your administrator on the License page. |
+| *License key is invalid or expired* | Unknown, revoked, or past expiry. Ask your administrator for a current key. |
+| *Token signature verification failed* | The license service was re-keyed and this build still trusts the old public key. A different key will not help — you need an updated build. |
+| *License service unreachable* | Networking only. An unexpired token keeps working, so carry on; it re-checks later. |
+| *Expired, grace period has N days left* | Fully usable, but concurrency is capped at 1. Renew to lift it. |
 
 ## HTTP API
 
@@ -268,13 +254,13 @@ src/
 
 ```bash
 pnpm typecheck && pnpm typecheck:client
-
-node scripts/check-client.mjs                  # client bundle loads, slots register, zh/en keys align
-
-node scripts/license-server.mjs --port 8787    # in another terminal
-node scripts/issue-license.mjs --subject self-check --days 7 --plan pro
-AVC_KEY=AVC-XXXX-XXXX-XXXX node e2e-check.mjs  # host end-to-end
+node scripts/check-client.mjs   # client bundle loads, slots register, zh/en keys align
+node e2e-check.mjs              # host end-to-end
 ```
+
+`e2e-check.mjs` exercises the licensing path, so it needs a license service and a key. Contributors run
+both locally — see [Maintaining the license service](docs/MAINTAINING.md#running-it). Users never need
+to.
 
 `e2e-check.mjs` drives the real routes, the real filesystem and the real queue through a minimal
 `webServer` stand-in — no DSH host required. Its stand-in **throws on a duplicate route registration**,
