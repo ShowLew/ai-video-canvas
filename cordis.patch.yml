@@ -1,0 +1,7 @@
+# 插入 AI 视频画布这个插件行。
+#
+# 一个 row 就够：Host 侧（路由 / 存储 / 授权 / 队列）与 Client 侧（页面）是同一个
+# 包的两个入口，由 `dsh.client` 声明把浏览器那一半挂上去。
+- insert:
+    - id: llm-ai-video-canvas
+      name: dsh-ai-video-canvas

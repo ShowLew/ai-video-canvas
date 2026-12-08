@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "AI video canvas",
+    "description": "Turn a script into a shootable storyboard: shot fields (size, angle, movement, duration, transition), a character and scene asset library, a concurrent generation queue and a keyframe timeline, all on one page. Scripts are split by local deterministic rules, with no model call and no credits spent. Generation uses a local preview backend by default with no network access; vendor channels are configured in the plugin settings. License keys are issued by a license server: once expired, writes return 402 and the grace period caps concurrency at 1. Open it from \"AI video canvas\" in the settings panel or from the sidebar entry.",
+    "detail": "docs/DETAIL.md"
+  }
+}

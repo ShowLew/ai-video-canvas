@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img" aria-label="AI video canvas: a script split into shot cards, a concurrent generation queue, and a keyframe timeline">
+  <defs>
+    <linearGradient id="avc-shot" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5B8CFF"/>
+      <stop offset="1" stop-color="#B46BFF"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Three panels: script to shots, the queue, the keyframe track. -->
+  <rect x="0" y="0" width="640" height="300" fill="#0E1117"/>
+
+  <!-- Panel 1: the script, split into shots. -->
+  <g>
+    <rect x="32" y="32" width="176" height="236" rx="10" fill="#1B1F28" stroke="#2B3038"/>
+    <rect x="48" y="50" width="86" height="7" rx="3.5" fill="#5B8CFF" opacity="0.85"/>
+    <rect x="48" y="72" width="140" height="5" rx="2.5" fill="#7A8494"/>
+    <rect x="48" y="86" width="120" height="5" rx="2.5" fill="#7A8494"/>
+    <rect x="48" y="100" width="132" height="5" rx="2.5" fill="#7A8494" opacity="0.6"/>
+    <rect x="48" y="120" width="140" height="5" rx="2.5" fill="#7A8494" opacity="0.6"/>
+    <rect x="48" y="134" width="104" height="5" rx="2.5" fill="#7A8494" opacity="0.6"/>
+    <rect x="48" y="160" width="144" height="1" fill="#2B3038"/>
+    <rect x="48" y="176" width="140" height="5" rx="2.5" fill="#7A8494" opacity="0.45"/>
+    <rect x="48" y="190" width="116" height="5" rx="2.5" fill="#7A8494" opacity="0.45"/>
+    <rect x="48" y="214" width="76" height="20" rx="6" fill="#5B8CFF" opacity="0.18" stroke="#5B8CFF" stroke-opacity="0.55"/>
+    <rect x="60" y="222" width="52" height="4" rx="2" fill="#9DB8FF"/>
+    <!-- Arrow out of the script into the shot cards. -->
+    <path d="M212 150h20" stroke="#4A5262" stroke-width="2"/>
+    <path d="M228 145l6 5-6 5z" fill="#4A5262"/>
+  </g>
+
+  <!-- Panel 2: shot cards with a shot-size chip and a duration. -->
+  <g>
+    <rect x="240" y="32" width="212" height="142" rx="10" fill="#1B1F28" stroke="#2B3038"/>
+    <rect x="256" y="46" width="180" height="72" rx="8" fill="url(#avc-shot)" opacity="0.22"/>
+    <rect x="256" y="46" width="180" height="72" rx="8" fill="none" stroke="#5B8CFF" stroke-opacity="0.5"/>
+    <path d="M336 72l12 10-12 10z" fill="#9DB8FF"/>
+    <rect x="256" y="128" width="34" height="16" rx="4" fill="#5B8CFF" opacity="0.2"/>
+    <rect x="263" y="134" width="20" height="4" rx="2" fill="#9DB8FF"/>
+    <rect x="298" y="128" width="40" height="16" rx="4" fill="#2B3038"/>
+    <rect x="306" y="134" width="24" height="4" rx="2" fill="#7A8494"/>
+    <rect x="348" y="128" width="28" height="16" rx="4" fill="#2B3038"/>
+    <rect x="354" y="134" width="16" height="4" rx="2" fill="#7A8494"/>
+  </g>
+
+  <!-- Panel 3: the generation queue, running side by side. -->
+  <g>
+    <rect x="468" y="32" width="140" height="142" rx="10" fill="#1B1F28" stroke="#2B3038"/>
+    <rect x="484" y="48" width="46" height="6" rx="3" fill="#6FD08C"/>
+    <rect x="484" y="64" width="108" height="5" rx="2.5" fill="#2B3038"/>
+    <rect x="484" y="64" width="76" height="5" rx="2.5" fill="#6FD08C"/>
+    <rect x="484" y="80" width="108" height="5" rx="2.5" fill="#2B3038"/>
+    <rect x="484" y="80" width="40" height="5" rx="2.5" fill="#5B8CFF"/>
+    <rect x="484" y="96" width="108" height="5" rx="2.5" fill="#2B3038"/>
+    <rect x="484" y="96" width="94" height="5" rx="2.5" fill="#6FD08C"/>
+    <rect x="484" y="118" width="108" height="1" fill="#2B3038"/>
+    <rect x="484" y="130" width="60" height="5" rx="2.5" fill="#7A8494" opacity="0.6"/>
+    <rect x="484" y="144" width="44" height="5" rx="2.5" fill="#E0A33E"/>
+  </g>
+
+  <!-- Timeline along the bottom, one keyframe track. -->
+  <g>
+    <rect x="240" y="194" width="368" height="74" rx="10" fill="#1B1F28" stroke="#2B3038"/>
+    <rect x="256" y="230" width="336" height="4" rx="2" fill="#2B3038"/>
+    <rect x="256" y="230" width="196" height="4" rx="2" fill="#5B8CFF" opacity="0.8"/>
+    <!-- keyframe pins -->
+    <g fill="#5B8CFF">
+      <rect x="258" y="218" width="10" height="12" rx="3"/>
+      <rect x="318" y="218" width="10" height="12" rx="3"/>
+      <rect x="392" y="218" width="10" height="12" rx="3"/>
+    </g>
+    <g fill="#0E1117">
+      <rect x="261" y="222" width="4" height="4" rx="1"/>
+      <rect x="321" y="222" width="4" height="4" rx="1"/>
+      <rect x="395" y="222" width="4" height="4" rx="1"/>
+    </g>
+    <rect x="256" y="246" width="28" height="4" rx="2" fill="#7A8494" opacity="0.5"/>
+    <rect x="316" y="246" width="28" height="4" rx="2" fill="#7A8494" opacity="0.5"/>
+    <rect x="390" y="246" width="28" height="4" rx="2" fill="#7A8494" opacity="0.5"/>
+  </g>
+
+  <!-- Connectors: shot card down to the timeline, queue down to the timeline. -->
+  <path d="M346 174v14" stroke="#4A5262" stroke-width="2"/>
+  <path d="M341 184l5 6 5-6z" fill="#4A5262"/>
+</svg>

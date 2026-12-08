@@ -1,0 +1,13 @@
+node_modules/
+lib/
+.pnpm-store/
+license-data.json
+license-private.pem
+*.unreadable-*
+.DS_Store
+
+# 构建/联调用的临时工作区（Ruby 授权后台的沙箱 HOME、gem 目录等），不是插件本体
+.build/
+.gemhome/
+tmp-gemtest/
+e2e-rails-tmp.mjs
