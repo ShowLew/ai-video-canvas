@@ -8,7 +8,7 @@
  * @module dsh-ai-video-canvas/client/AssetsPage
  */
 import { useState, type ReactNode } from 'react'
-import type { Asset, AssetKind, Project } from '../protocol.ts'
+import type { Asset, AssetKind } from '../protocol.ts'
 import { ASSET_KINDS, ASSET_KIND_LABEL } from '../protocol.ts'
 import { fileToDataUri } from './api.ts'
 import type { Session } from './session.ts'
@@ -134,7 +134,7 @@ export function AssetsPage(props: {
         {disabled ? (
           <div className="banner" data-tone="warm">
             资产库未授权：可以浏览，但不能新建 / 上传 / 删除。
-            <button type="button" className="btn" data-size="sm" onClick={() => { session.setPage('license') }}>{t('nav.license')}</button>
+            <button type="button" className="btn" data-size="sm" onClick={() => { session.openLicense() }}>{t('nav.license')}</button>
           </div>
         ) : null}
 
@@ -234,47 +234,5 @@ export function AssetsPage(props: {
         ))}
       </div>
     </div>
-  )
-}
-
-/** 资产的条目栏。 */
-export function AssetList(props: {
-  t: Translate
-  project: Project | undefined
-}): ReactNode {
-  const { t, project } = props
-  const assets = project?.assets ?? []
-  return (
-    <aside className="list" aria-label={t('list.assets')}>
-      <div className="list-head">
-        <span className="list-title">{t('list.assets')}</span>
-        <span className="list-tools">{assets.length}</span>
-      </div>
-      <div className="list-scroll">
-        {assets.length === 0 ? (
-          <div className="list-empty">
-            {t('list.noAsset')}
-            <br />
-            {t('list.noAssetHint')}
-          </div>
-        ) : ASSET_KINDS.map(kind => {
-          const items = assets.filter(asset => asset.kind === kind)
-          if (items.length === 0) return null
-          return (
-            <div key={kind}>
-              <div className="list-group">{ASSET_KIND_LABEL[kind]}</div>
-              {items.map(asset => (
-                <div key={asset.id} className="row" style={{ cursor: 'default' }}>
-                  <span className="row-body">
-                    <span className="row-title">{asset.name}</span>
-                    <span className="row-sub">{asset.description ?? '无描述'}</span>
-                  </span>
-                </div>
-              ))}
-            </div>
-          )
-        })}
-      </div>
-    </aside>
   )
 }

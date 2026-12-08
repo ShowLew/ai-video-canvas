@@ -19,8 +19,9 @@
      宽度、标题字号、按钮底色、表格行高全被这里改掉了。
      所以根类收成插件专属前缀 .avc-app：选择器只命中画布自己的 DOM。
 
-   布局骨架（三列）
-     .avc-app  →  nav.rail(208)  aside.list(288)  main.main(1fr)
+   布局骨架（两段）
+     .avc-app  →  header.topbar + main.main
+     「分镜 / 资产 / 生成队列」是 topbar 里的一行 tab；授权是标题后面的下拉胶囊。
    ============================================================ */
 
 .avc-app {
@@ -49,12 +50,9 @@
   --r-panel: 10px;
   --r-chip: 8px;
 
-  --rail-w: 208px;
-  --list-w: 288px;
-
   position: relative;
   display: grid;
-  grid-template-columns: var(--rail-w) var(--list-w) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
   height: 100%;
   min-height: 0;
   overflow: hidden;
@@ -74,173 +72,381 @@
   box-sizing: border-box;
 }
 
-/* ------------------------------------------------------------ 侧栏 */
+/* ------------------------------------------------------------ 顶部工具条 */
 
-.avc-app .rail {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  padding: 16px 12px 12px;
-  background: linear-gradient(180deg, oklch(15% 0.010 265), oklch(12.5% 0.008 265));
-  border-right: 1px solid var(--line);
-}
-
-.avc-app .rail-brand {
+.avc-app .topbar {
+  flex: none;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 2px 6px 18px;
+  gap: 14px;
+  padding: 0 18px;
+  min-height: 52px;
+  background: linear-gradient(180deg, oklch(15% 0.010 265), oklch(13.5% 0.009 265));
+  border-bottom: 1px solid var(--line);
 }
 
-.avc-app .rail-mark {
+/* 左：品牌 + 授权胶囊 + 项目下拉 */
+.avc-app .brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.avc-app .brand-mark {
   flex: none;
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
   display: grid;
   place-items: center;
-  border-radius: 9px;
+  border-radius: 8px;
   background: var(--surface-2);
   border: 1px solid var(--line);
   color: var(--accent);
 }
 
-.avc-app .rail-name {
-  min-width: 0;
-}
-
-.avc-app .rail-name strong {
-  display: block;
+.avc-app .brand-name {
+  margin: 0;
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.01em;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-.avc-app .rail-name span {
-  display: block;
-  font-size: 11px;
-  color: var(--text-faint);
-  font-variant-numeric: tabular-nums;
+.avc-app .topbar-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--line);
 }
 
-.avc-app .rail-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.avc-app .rail-item {
+/* 中：页签。左右各 auto 让它居中，页面再窄也先压两端。 */
+.avc-app .tabs {
   display: flex;
   align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 8px 10px;
+  gap: 2px;
+  margin: 0 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.avc-app .tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.avc-app .tab {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
   border: 0;
-  border-radius: 9px;
+  border-radius: 8px;
   background: transparent;
   color: var(--text-dim);
   font: inherit;
-  text-align: left;
+  font-size: 12.5px;
+  white-space: nowrap;
   cursor: pointer;
   transition: background 120ms ease, color 120ms ease;
 }
 
-.avc-app .rail-item:hover {
+.avc-app .tab:hover {
   background: var(--surface-2);
   color: var(--text);
 }
 
-.avc-app .rail-item[aria-current="page"] {
+.avc-app .tab[aria-current="page"] {
   background: var(--surface-2);
   color: var(--text);
   box-shadow: inset 0 0 0 1px var(--line-soft);
 }
 
-.avc-app .rail-item svg {
+.avc-app .tab svg {
   flex: none;
   opacity: 0.9;
 }
 
-.avc-app .rail-count {
-  margin-left: auto;
+.avc-app .tab-count {
   font-size: 11px;
   color: var(--text-faint);
   font-variant-numeric: tabular-nums;
 }
 
-.avc-app .rail-foot {
-  margin-top: auto;
-  padding-top: 12px;
-  border-top: 1px solid var(--line-soft);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-/* ------------------------------------------------------------ 条目栏 */
-
-.avc-app .list {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  background: var(--surface);
-  border-right: 1px solid var(--line);
-}
-
-.avc-app .list-head {
-  flex: none;
+/* 右：版本 + 配色 */
+.avc-app .topbar-end {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 14px 14px 10px;
-  border-bottom: 1px solid var(--line-soft);
+  margin-left: auto;
 }
 
-.avc-app .list-title {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+.avc-app .brand-version {
+  font-size: 11px;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------ 授权下拉 */
+
+.avc-app .lic-menu,
+.avc-app .proj-menu {
+  position: relative;
+  min-width: 0;
+}
+
+.avc-app .lic-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 190px;
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 11.5px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 120ms ease, color 120ms ease;
+}
+
+.avc-app .lic-pill:hover {
+  color: var(--text);
+  border-color: var(--text-faint);
+}
+
+.avc-app .lic-pill > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 状态用点表达：一排胶囊里只有这一个点在变色。 */
+.avc-app .lic-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-faint);
+}
+
+.avc-app .lic-pill[data-tone="ok"] .lic-dot { background: var(--ok); }
+.avc-app .lic-pill[data-tone="warm"] .lic-dot { background: var(--warm); }
+.avc-app .lic-pill[data-tone="danger"] .lic-dot { background: var(--danger); }
+
+.avc-app .lic-pill[data-tone="ok"] { color: oklch(88% 0.05 150); }
+.avc-app .lic-pill[data-tone="warm"] { color: oklch(90% 0.05 70); }
+.avc-app .lic-pill[data-tone="danger"] { color: oklch(88% 0.06 25); }
+
+.avc-app .lic-caret,
+.avc-app .proj-caret {
+  flex: none;
+  opacity: 0.6;
+}
+
+/* ------------------------------------------------------------ 浮动面板 */
+
+.avc-app .lic-pop,
+.avc-app .proj-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: 0 16px 40px oklch(0% 0 0 / 0.45);
+}
+
+.avc-app .lic-pop {
+  left: 0;
+  width: 340px;
+}
+
+.avc-app .proj-pop {
+  left: 0;
+  width: 300px;
+}
+
+.avc-app .lic-pop-head,
+.avc-app .proj-pop-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.avc-app .lic-pop-head .btn {
+  margin-left: auto;
+}
+
+.avc-app .lic-sub {
+  font-size: 11px;
+  color: var(--text-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 授权事实：两列小格，比横排六格更省高度。 */
+.avc-app .lic-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 10px;
+  padding: 9px 10px;
+  border-radius: var(--r-panel);
+  background: var(--surface-2);
+}
+
+.avc-app .lic-facts > div {
+  min-width: 0;
+}
+
+.avc-app .lic-facts span {
+  display: block;
+  font-size: 10.5px;
   color: var(--text-faint);
 }
 
-.avc-app .list-tools {
-  margin-left: auto;
+.avc-app .lic-facts strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.avc-app .lic-facts strong small {
+  margin-left: 5px;
+  font-size: 10.5px;
+  font-weight: 400;
+  color: var(--text-faint);
+}
+
+.avc-app .lic-form {
   display: flex;
+  align-items: center;
   gap: 6px;
 }
 
-.avc-app .list-scroll {
+.avc-app .lic-form .input {
+  min-width: 0;
   flex: 1;
-  min-height: 0;
-  overflow: auto;
-  padding: 8px;
 }
 
-.avc-app .list-group {
-  padding: 10px 8px 6px;
+/* 换授权服务器：管理员动作，默认折成一行。 */
+.avc-app .lic-server {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.avc-app .lic-more {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-faint);
+  font: inherit;
   font-size: 11px;
-  letter-spacing: 0.05em;
+  text-align: left;
+  cursor: pointer;
+}
+
+.avc-app .lic-more:hover {
+  color: var(--text-dim);
+}
+
+.avc-app .lic-server-now {
+  margin-left: auto;
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--text-faint);
 }
 
-.avc-app .list-empty {
-  padding: 22px 12px;
-  color: var(--text-faint);
-  font-size: 12px;
-  text-align: center;
-  line-height: 1.7;
+/* 授权面板里的功能位：三列，逐项给开/关。 */
+.avc-app .lic-pop .feature-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
 }
 
-/* 一个条目：项目 / 镜头 / 资产都复用 */
+.avc-app .proj-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 200px;
+  padding: 5px 9px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.avc-app .proj-pill:hover {
+  background: var(--surface-2);
+  border-color: var(--line);
+  color: var(--text);
+}
+
+.avc-app .proj-name {
+  max-width: 168px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.avc-app .proj-name-empty {
+  color: var(--text-faint);
+}
+
+.avc-app .proj-scroll {
+  max-height: 300px;
+  overflow: auto;
+  margin: 0 -4px;
+  padding: 0 4px;
+}
+
+.avc-app .proj-pop .row {
+  margin-bottom: 2px;
+}
+
+.avc-app .proj-new {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.avc-app .proj-new .input {
+  min-width: 0;
+  flex: 1;
+}
+
+/* ------------------------------------------------------------ 行（下拉里的列表项） */
+
 .avc-app .row {
   display: flex;
   align-items: flex-start;
   gap: 10px;
   width: 100%;
-  padding: 9px 10px;
+  padding: 8px 9px;
   margin-bottom: 2px;
   border: 1px solid transparent;
   border-radius: var(--r-panel);
@@ -262,15 +468,6 @@
   color: var(--text);
 }
 
-.avc-app .row-num {
-  flex: none;
-  width: 26px;
-  font-size: 11px;
-  color: var(--text-faint);
-  font-variant-numeric: tabular-nums;
-  padding-top: 1px;
-}
-
 .avc-app .row-body {
   min-width: 0;
   flex: 1;
@@ -278,7 +475,7 @@
 
 .avc-app .row-title {
   display: block;
-  font-size: 13px;
+  font-size: 12.5px;
   color: inherit;
   white-space: nowrap;
   overflow: hidden;
@@ -299,7 +496,7 @@
   flex: none;
   width: 6px;
   height: 6px;
-  margin-top: 7px;
+  margin-top: 6px;
   border-radius: 50%;
   background: var(--text-faint);
 }
@@ -309,9 +506,34 @@
 .avc-app .row-dot[data-state="failed"] { background: var(--danger); }
 .avc-app .row-dot[data-state="queued"] { background: var(--warm); }
 
+/* 下拉里的分组标题与空态：原来属于条目栏，现在被两个下拉复用。 */
+.avc-app .list-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.avc-app .list-tools {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.avc-app .list-empty {
+  padding: 10px 6px;
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: var(--text-faint);
+}
+
 /* ------------------------------------------------------------ 主列 */
 
 .avc-app .main {
+  /* 根网格现在是「工具条 / 内容」两行，主列吃第二行，且必须能收缩才能内部滚动。 */
+  grid-row: 2;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -1135,24 +1357,15 @@
 /* ------------------------------------------------------------ 窄屏 */
 
 @media (max-width: 980px) {
-  .avc-app {
-    grid-template-columns: 60px var(--list-w) minmax(0, 1fr);
+  .avc-app .topbar {
+    gap: 10px;
+    padding: 0 12px;
   }
 
-  .avc-app .rail {
-    padding: 12px 8px;
-    align-items: center;
-  }
-
-  .avc-app .rail-name,
-  .avc-app .rail-item span,
-  .avc-app .rail-count {
+  /* 工具条变紧时，先让出品牌名和版本号，页签和项目名留着 —— 那两个是操作入口。 */
+  .avc-app .brand-name,
+  .avc-app .brand-version {
     display: none;
-  }
-
-  .avc-app .rail-item {
-    justify-content: center;
-    padding: 9px 0;
   }
 
   .avc-app .kpis {
@@ -1161,64 +1374,59 @@
 }
 
 @media (max-width: 760px) {
-  .avc-app {
-    grid-template-columns: 1fr;
-    /* 三行：功能页栏 / 条目栏 / 内容。条目栏不能藏起来 —— 新建与切换项目只有这一个入口。 */
-    grid-template-rows: auto auto minmax(0, 1fr);
+  /*
+    工具条允许折成两行：第一行品牌 + 授权 + 项目，第二行页签。硬挤成一行会把
+    「分镜 / 资产 / 生成队列」压进横向滚动，那是主操作，不该藏在滚动里。
+  */
+  .avc-app .topbar {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 12px;
+    min-height: 0;
   }
 
-  .avc-app .rail {
-    flex-direction: row;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 10px;
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
+  .avc-app .brand {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .avc-app .tabs {
+    order: 3;
+    flex: 1 1 100%;
+    margin: 0;
     overflow-x: auto;
+    padding-bottom: 2px;
   }
 
-  .avc-app .rail-brand {
-    padding: 0 6px 0 0;
+  .avc-app .tab {
+    padding: 6px 9px;
   }
 
-  .avc-app .rail-nav {
-    flex-direction: row;
+  .avc-app .topbar-end {
+    margin-left: auto;
   }
 
-  .avc-app .rail-foot {
-    display: none;
+  .avc-app .proj-pill {
+    max-width: 150px;
+  }
+
+  .avc-app .lic-pill {
+    max-width: 132px;
   }
 
   /*
-    条目栏改成横向的一条：项目列表横向滚动，创建框在内。高度封顶 38vh，
-    保证下面的内容区仍然拿得到大部分屏幕。
+    浮层面板在窄屏改右对齐展开。默认是 left:0 锚在胶囊左缘，但窄屏上两个胶囊都被挤到
+    工具条右侧，再往右展开就会顶出视口；右对齐让面板朝内长。
   */
-  .avc-app .list {
-    flex-direction: column;
-    max-height: 38vh;
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
+  .avc-app .lic-pop,
+  .avc-app .proj-pop {
+    left: auto;
+    right: 0;
+    width: min(340px, calc(100vw - 24px));
   }
 
-  .avc-app .list-head {
-    padding: 8px 12px 6px;
-  }
-
-  .avc-app .list-scroll {
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding: 6px 12px 10px;
-  }
-
-  .avc-app .list-scroll .row {
-    flex: none;
-    width: 200px;
-  }
-
-  .avc-app .list-empty {
-    padding: 4px 0;
+  .avc-app .proj-pop {
+    width: min(300px, calc(100vw - 24px));
   }
 
   .avc-app .mbody {
@@ -1260,7 +1468,7 @@
   --danger-soft: oklch(50% 0.170 25 / 0.12);
 }
 
-.avc-app[data-theme="light"] .rail {
+.avc-app[data-theme="light"] .topbar {
   background: linear-gradient(180deg, oklch(98% 0.004 90), oklch(96% 0.004 90));
 }
 

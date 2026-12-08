@@ -84,7 +84,7 @@ export function QueuePage(props: {
         {disabled ? (
           <div className="banner" data-tone="warm">
             并发生成未授权：可以查看队列，但不能暂停、调并发或取消。
-            <button type="button" className="btn" data-size="sm" onClick={() => { session.setPage('license') }}>{t('nav.license')}</button>
+            <button type="button" className="btn" data-size="sm" onClick={() => { session.openLicense() }}>{t('nav.license')}</button>
           </div>
         ) : null}
 
@@ -204,44 +204,5 @@ export function QueuePage(props: {
         </section>
       </div>
     </div>
-  )
-}
-
-/** 队列页的条目栏：按状态分组的小列表。 */
-export function QueueList(props: { t: Translate; session: Session }): ReactNode {
-  const { t, session } = props
-  const jobs = session.queue?.jobs ?? []
-  const groups: Array<{ state: JobState; items: QueueJob[] }> = (['running', 'queued', 'failed', 'succeeded'] as const)
-    .map(state => ({ state, items: jobs.filter(job => job.state === state) }))
-    .filter(group => group.items.length > 0)
-  return (
-    <aside className="list" aria-label={t('queue.title')}>
-      <div className="list-head">
-        <span className="list-title">{t('queue.title')}</span>
-        <span className="list-tools">{jobs.length}</span>
-      </div>
-      <div className="list-scroll">
-        {groups.length === 0 ? (
-          <div className="list-empty">
-            {t('queue.empty')}
-            <br />
-            {t('queue.emptyHint')}
-          </div>
-        ) : groups.map(group => (
-          <div key={group.state}>
-            <div className="list-group">{STATE_LABEL[group.state]}</div>
-            {group.items.slice(0, 20).map(job => (
-              <div key={job.id} className="row" style={{ cursor: 'default' }}>
-                <span className="row-dot" data-state={group.state === 'succeeded' ? 'succeeded' : group.state === 'failed' ? 'failed' : group.state === 'running' ? 'running' : 'queued'} />
-                <span className="row-body">
-                  <span className="row-title">{job.model}</span>
-                  <span className="row-sub">{Math.round(job.progress * 100)}% · {job.shotId.slice(-6)}</span>
-                </span>
-              </div>
-            ))}
-          </div>
-        ))}
-      </div>
-    </aside>
   )
 }

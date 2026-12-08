@@ -17,8 +17,13 @@ import type {
 import { FEATURE_KEYS } from '../protocol.ts'
 import { api, ApiError } from './api.ts'
 
-/** 一页。 */
-export type PageId = 'storyboard' | 'assets' | 'queue' | 'license'
+/**
+ * 一个页签。
+ *
+ * 授权不在这里：它不是工作区，而是标题后面那个下拉（LicenseMenu）。把它留在 PageId
+ * 里会让 `setPage('license')` 这类调用在类型上一直合法，但实际上已经没有那一页。
+ */
+export type PageId = 'storyboard' | 'assets' | 'queue'
 
 /** 一次操作的结果提示。 */
 export interface Flash {
@@ -31,6 +36,15 @@ export interface Flash {
 export interface Session {
   page: PageId
   setPage: (page: PageId) => void
+  /**
+   * 展开标题后面的授权下拉。
+   *
+   * 各个「未授权」提示按钮以前是 `setPage('license')`；授权收成下拉之后，它们统一走这里，
+   * 由订阅者（Shell 里的 LicenseMenu）负责展开。
+   */
+  openLicense: () => void
+  /** 订阅「请展开授权下拉」。返回退订函数。 */
+  onOpenLicense: (listener: () => void) => () => void
 
   loading: boolean
   error: string | undefined
@@ -101,12 +115,23 @@ export function useSession(): Session {
   const [projectId, setProjectId] = useState<string | undefined>(undefined)
   const [shotId, setShotId] = useState<string | undefined>(undefined)
   const [pending, setPending] = useState(0)
+  /** 授权下拉的展开请求：按钮点一下就广播一次。 */
+  const licenseListeners = useRef(new Set<() => void>())
 
   /** 轮询与动作要读的最新值放 ref 里，避免把定时器和回调一次次重建。 */
   const projectIdRef = useRef<string | undefined>(undefined)
   projectIdRef.current = projectId
   const shotIdRef = useRef<string | undefined>(undefined)
   shotIdRef.current = shotId
+
+  const openLicense = useCallback(() => {
+    for (const listener of licenseListeners.current) listener()
+  }, [])
+
+  const onOpenLicense = useCallback((listener: () => void) => {
+    licenseListeners.current.add(listener)
+    return () => { licenseListeners.current.delete(listener) }
+  }, [])
 
   const say = useCallback((tone: Flash['tone'], text: string) => {
     setFlash({ tone, text, at: Date.now() })
@@ -409,6 +434,8 @@ export function useSession(): Session {
   return {
     page,
     setPage,
+    openLicense,
+    onOpenLicense,
     loading,
     error,
     clearError: useCallback(() => { setError(undefined) }, []),

@@ -8,7 +8,7 @@
  * @module dsh-ai-video-canvas/client/StoryboardPage
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import type { Asset, Project, Shot, Take } from '../protocol.ts'
+import type { Asset, Shot, Take } from '../protocol.ts'
 import { CAMERA_ANGLES, CAMERA_MOVES, SHOT_SIZES, TRANSITIONS } from '../protocol.ts'
 import { daysLeft, formatDuration } from './api.ts'
 import type { Session } from './session.ts'
@@ -46,7 +46,6 @@ export function runningTake(shot: Shot): Take | undefined {
 export function StoryboardPage(props: {
   t: Translate
   session: Session
-  list: (project: Project | undefined, selectedShotId: string | undefined) => ReactNode
 }): ReactNode {
   const { t, session } = props
   const { project, shot } = session
@@ -126,7 +125,7 @@ export function StoryboardPage(props: {
         {!canStoryboard ? (
           <div className="banner" data-tone="warm">
             授权未包含「拆分镜」：可以浏览已有项目，但拆分、改字段、加镜头都会失败。
-            <button type="button" className="btn" data-size="sm" onClick={() => { session.setPage('license') }}>
+            <button type="button" className="btn" data-size="sm" onClick={() => { session.openLicense() }}>
               {t('nav.license')}
             </button>
           </div>
@@ -135,7 +134,7 @@ export function StoryboardPage(props: {
         {licenseHint(session) !== undefined ? (
           <div className="banner" data-tone="warm">
             {licenseHint(session)}
-            <button type="button" className="btn" data-size="sm" onClick={() => { session.setPage('license') }}>
+            <button type="button" className="btn" data-size="sm" onClick={() => { session.openLicense() }}>
               {t('nav.license')}
             </button>
           </div>

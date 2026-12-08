@@ -128,6 +128,7 @@ export const zh = {
   'license.maxShots': '镜头上限',
   'license.server': '授权服务器',
   'license.serverHint': '授权码由这台服务器签发。留空则只校验本地令牌（不会续期）。',
+  'license.serverUnset': '未配置（只校验本地令牌）',
   'license.saved': '授权码已保存',
   'license.cleared': '授权码已清除',
   'license.howToGet': '怎么拿到授权码',
@@ -150,6 +151,11 @@ export const zh = {
   'common.theme': '切换配色',
   'common.seconds': '秒',
   'common.none': '—',
+  'common.create': '新建',
+  'common.on': '已开启',
+  'common.off': '未开启',
+  'common.show': '显示',
+  'common.hide': '隐藏',
 } as const
 
 /** 英文。键必须与 {@link zh} 一一对应（类型上强制）。 */
@@ -276,6 +282,7 @@ export const en: Record<keyof typeof zh, string> = {
 
   'license.server': 'License server',
   'license.serverHint': 'Keys are issued by this server. Leave empty to validate the local token only (no renewal).',
+  'license.serverUnset': 'Not configured (local token only)',
   'license.saved': 'License key saved',
   'license.cleared': 'License key cleared',
   'license.howToGet': 'Getting a license key',
@@ -298,6 +305,11 @@ export const en: Record<keyof typeof zh, string> = {
   'common.theme': 'Toggle theme',
   'common.seconds': 's',
   'common.none': '—',
+  'common.create': 'Create',
+  'common.on': 'On',
+  'common.off': 'Off',
+  'common.show': 'Show',
+  'common.hide': 'Hide',
 }
 
 /** 文案键。 */

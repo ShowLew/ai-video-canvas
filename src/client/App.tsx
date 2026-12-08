@@ -1,8 +1,8 @@
 /**
- * 浏览器端根组件：把会话、外壳、四个页面拼起来。
+ * 浏览器端根组件：把会话、外壳、三个页面拼起来。
  *
  * 它只做三件事：
- *  1. 决定当前该渲染哪个列表（项目栏 / 资产栏 / 队列栏）和哪个主区；
+ *  1. 按当前页签渲染对应的主区；
  *  2. 把「错误 + 提示」收成一条横幅，挂在哪一页都在同一个位置；
  *  3. 管主题。
  *
@@ -13,16 +13,13 @@
  */
 import { useCallback, useState, type ReactNode } from 'react'
 import { Shell } from './Shell.tsx'
-import { ProjectList } from './ProjectList.tsx'
 import { StoryboardPage } from './StoryboardPage.tsx'
-import { AssetsPage, AssetList } from './AssetsPage.tsx'
-import { QueuePage, QueueList } from './QueuePage.tsx'
-import { LicensePage } from './LicensePage.tsx'
+import { AssetsPage } from './AssetsPage.tsx'
+import { QueuePage } from './QueuePage.tsx'
 import { useSession } from './session.ts'
 import { initialTheme, otherTheme, rememberTheme, type CanvasTheme } from './theme.ts'
 import { zh } from './locales.ts'
 import type { CopyKey, Translate } from './locales.ts'
-import type { Project } from '../protocol.ts'
 
 /**
  * 兜底翻译。
@@ -67,59 +64,23 @@ export function App(props: AppProps): ReactNode {
     })
   }, [])
 
-  const { project, license } = session
+  const { project } = session
 
-  const projectList = useCallback((current: Project | undefined, _shotId: string | undefined): ReactNode => (
-    <ProjectList
-      t={t}
-      projects={session.projects}
-      activeId={current?.id}
-      loading={session.loading}
-      onSelect={id => { session.selectProject(id) }}
-      onCreate={title => { void session.createProject(title) }}
-    />
-  ), [session, t])
-
-  /** 分镜页的「条目栏」其实就是项目栏 —— 镜头在网格里，不在列表里。 */
-  void projectList
-
-  let list: ReactNode
+  /*
+    授权不再是页签，所以这里只剩三个分支。`.` 兜到分镜页而不是抛错：将来 PageId 扩了
+    而这里忘了加分支，退化成「回首页」比白屏好。
+  */
   let main: ReactNode
   switch (session.page) {
     case 'assets':
-      list = <AssetList t={t} project={project} />
       main = <AssetsPage t={t} session={session} />
       break
     case 'queue':
-      list = <QueueList t={t} session={session} />
       main = <QueuePage t={t} session={session} />
-      break
-    case 'license':
-      list = (
-        <ProjectList
-          t={t}
-          projects={session.projects}
-          activeId={project?.id}
-          loading={session.loading}
-          onSelect={id => { session.selectProject(id) }}
-          onCreate={title => { void session.createProject(title) }}
-        />
-      )
-      main = <LicensePage t={t} session={session} />
       break
     case 'storyboard':
     default:
-      list = (
-        <ProjectList
-          t={t}
-          projects={session.projects}
-          activeId={project?.id}
-          loading={session.loading}
-          onSelect={id => { session.selectProject(id) }}
-          onCreate={title => { void session.createProject(title) }}
-        />
-      )
-      main = <StoryboardPage t={t} session={session} list={projectList} />
+      main = <StoryboardPage t={t} session={session} />
       break
   }
 
@@ -129,15 +90,19 @@ export function App(props: AppProps): ReactNode {
         t={t}
         page={session.page}
         onPage={session.setPage}
-        license={license}
+        session={session}
         version="0.1.0"
         theme={theme}
         onToggleTheme={toggleTheme}
+        projects={session.projects}
+        activeProjectId={session.project?.id}
+        loading={session.loading}
+        onSelectProject={id => { session.selectProject(id) }}
+        onCreateProject={title => { void session.createProject(title) }}
         projectCount={session.projects.length}
         shotCount={project?.shots.length ?? 0}
         assetCount={project?.assets.length ?? 0}
         queueCount={(session.queue?.running ?? 0) + (session.queue?.waiting ?? 0)}
-        list={list}
         main={main}
         error={session.error === undefined ? undefined : { text: session.error, onClose: session.clearError }}
         flash={session.flash === undefined ? undefined : {

@@ -12,7 +12,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Project, Shot, Take } from '../protocol.ts'
 import { formatDuration } from './api.ts'
-import { OPTIONS, ShotFrame, activeTake, runningTake } from './StoryboardPage.tsx'
+import { OPTIONS, activeTake, runningTake } from './StoryboardPage.tsx'
 import type { Session } from './session.ts'
 import type { Translate } from './locales.ts'
 import { Timeline } from './Timeline.tsx'
@@ -208,7 +208,7 @@ export function ShotDetail(props: {
           {!canGenerate ? (
             <div className="banner" data-tone="warm">
               {t('gen.locked')}
-              <button type="button" className="btn" data-size="sm" onClick={() => { session.setPage('license') }}>{t('nav.license')}</button>
+              <button type="button" className="btn" data-size="sm" onClick={() => { session.openLicense() }}>{t('nav.license')}</button>
             </div>
           ) : null}
           <div className="grid-3">

@@ -12,7 +12,7 @@
  *
  * @module dsh-ai-video-canvas/client/Timeline
  */
-import { useCallback, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
+import { useCallback, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import type { Asset, Keyframe, Shot } from '../protocol.ts'
 import { formatDuration } from './api.ts'
 import type { Translate } from './locales.ts'
