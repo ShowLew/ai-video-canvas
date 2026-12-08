@@ -1468,6 +1468,15 @@
   --danger-soft: oklch(50% 0.170 25 / 0.12);
 }
 
+/* 授权胶囊的文字色是深色主题下挑的浅色值，亮色底上要换成一套深色，否则白底浅字看不见。 */
+.avc-app[data-theme="light"] .lic-pill[data-tone="ok"] { color: oklch(38% 0.09 150); }
+.avc-app[data-theme="light"] .lic-pill[data-tone="warm"] { color: oklch(40% 0.10 60); }
+.avc-app[data-theme="light"] .lic-pill[data-tone="danger"] { color: oklch(40% 0.14 25); }
+.avc-app[data-theme="light"] .lic-pop,
+.avc-app[data-theme="light"] .proj-pop {
+  box-shadow: 0 16px 40px oklch(0% 0 0 / 0.16);
+}
+
 .avc-app[data-theme="light"] .topbar {
   background: linear-gradient(180deg, oklch(98% 0.004 90), oklch(96% 0.004 90));
 }
