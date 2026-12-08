@@ -49,9 +49,16 @@ function maskKey(key: string): string {
 /** 胶囊上那一小行字：状态 + 还剩多久。 */
 function summaryOf(t: Translate, license: LicenseView | undefined): string {
   const state = license?.state ?? 'none'
+  if (state === 'grace') {
+    // 宽限期不能用 expiresAt 算：进入 grace 时 exp 已经在过去，算出来永远是 0 或负数。
+    // 真正的终点是服务器下发的 graceEndsAt（= exp + 宽限天数）。
+    const grace = daysLeft(license?.graceEndsAt)
+    return grace === undefined
+      ? t('license.state.grace')
+      : `${t('license.state.grace')} · ${String(Math.max(0, grace))} 天`
+  }
   const left = daysLeft(license?.expiresAt)
   if (state === 'active' && left !== undefined) return `${t('license.state.active')} · 剩 ${String(left)} 天`
-  if (state === 'grace') return `${t('license.state.grace')} · ${String(left ?? 0)} 天`
   return t(STATE_KEY[state])
 }
 
@@ -120,7 +127,13 @@ export function LicenseMenu(props: { t: Translate; session: Session }): ReactNod
     setBusy(true)
     try {
       await session.setLicense(key.trim())
-      setKey('')
+      /*
+        只有真的生效了才清空输入。`setLicense` 内部把异常吞成一次错误横幅，不会抛，
+        所以这里必须回读状态判断 —— 无条件清空的话，粘错一枚码（最常见的情况）会把
+        用户刚粘的东西抹掉，逼他去别处再复制一遍。
+      */
+      const applied = session.license
+      if (applied !== undefined && applied.state !== 'invalid' && applied.state !== 'none') setKey('')
     } finally {
       setBusy(false)
     }
@@ -170,6 +183,9 @@ export function LicenseMenu(props: { t: Translate; session: Session }): ReactNod
               <strong>
                 {formatTime(license?.expiresAt)}
                 {left !== undefined ? <small>剩 {left} 天</small> : null}
+                {state === 'grace' && license?.graceEndsAt !== undefined ? (
+                  <small>宽限至 {formatTime(license.graceEndsAt)}</small>
+                ) : null}
               </strong>
             </div>
             <div>

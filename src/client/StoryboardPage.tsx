@@ -14,6 +14,7 @@ import { daysLeft, formatDuration } from './api.ts'
 import type { Session } from './session.ts'
 import type { Translate } from './locales.ts'
 import { ShotDetail } from './ShotDetail.tsx'
+import { ImportDialog } from './ImportDialog.tsx'
 
 /** 一帧画面（产物地址可能是 mp4 也可能是 svg/png）。 */
 export function ShotFrame(props: { take: Take | undefined; fallback?: string | undefined; alt: string }): ReactNode {
@@ -51,6 +52,8 @@ export function StoryboardPage(props: {
   const { project, shot } = session
   const [script, setScript] = useState('')
   const [busy, setBusy] = useState(false)
+  /** 「导入已有分镜」浮层。 */
+  const [importing, setImporting] = useState(false)
   const detailRef = useRef<HTMLDivElement | null>(null)
   const selectedShotId = shot?.id
 
@@ -109,6 +112,21 @@ export function StoryboardPage(props: {
           {project.shots.length} 镜头 · {formatDuration(totalMs)} · {project.aspect} · {project.fps}fps
         </span>
         <span className="mhead-actions">
+          {/*
+            导入和「拆分镜」并列放在标题栏：它们解决的是同一件事的两种起点 ——
+            手里有一段剧本，或者手里已经有一版分镜。放进剧本区下面会让人以为
+            它只对剧本框里的内容生效。
+          */}
+          <button
+            type="button"
+            className="btn"
+            data-size="sm"
+            onClick={() => { setImporting(true) }}
+            disabled={!canStoryboard}
+            title={t('import.subtitle')}
+          >
+            {t('import.button')}
+          </button>
           <button type="button" className="btn" data-size="sm" onClick={() => { void session.addShot() }} disabled={!canStoryboard}>
             {t('storyboard.addShot')}
           </button>
@@ -232,6 +250,10 @@ export function StoryboardPage(props: {
           </>
         )}
       </div>
+
+      {importing ? (
+        <ImportDialog t={t} session={session} onClose={() => { setImporting(false) }} />
+      ) : null}
     </div>
   )
 }
@@ -277,10 +299,17 @@ export function assetOf(assets: readonly Asset[], id: string | undefined): Asset
 
 /** 授权的剩余天数（页面顶部的提示用）。 */
 export function licenseHint(session: Session): string | undefined {
-  const left = daysLeft(session.license?.expiresAt)
-  if (session.license === undefined || left === undefined) return undefined
-  if (session.license.state === 'grace') return `授权已到期，续费宽限期还剩 ${String(left)} 天`
-  if (session.license.state === 'expired') return '授权已过期：生成与时间轴已停用'
+  const license = session.license
+  if (license === undefined) return undefined
+  if (license.state === 'grace') {
+    // 和胶囊同一个口径：宽限期的终点是 graceEndsAt，不是已经过去的 expiresAt。
+    const grace = daysLeft(license.graceEndsAt)
+    if (grace === undefined) return '授权已到期，正在续费宽限期内'
+    return `授权已到期，续费宽限期还剩 ${String(Math.max(0, grace))} 天`
+  }
+  const left = daysLeft(license.expiresAt)
+  if (left === undefined) return undefined
+  if (license.state === 'expired') return '授权已过期：生成与时间轴已停用'
   if (left <= 7) return `授权还有 ${String(left)} 天到期`
   return undefined
 }

@@ -64,13 +64,16 @@ export function ProjectMenu(props: {
       <button
         type="button"
         className="proj-pill"
+        data-empty={projects.length === 0 ? 'true' : undefined}
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => { setOpen(value => !value) }}
         title={active?.title ?? t('list.noProject')}
       >
         <span className={active === undefined ? 'proj-name proj-name-empty' : 'proj-name'}>
-          {active?.title ?? t('list.noProject')}
+          {/* 一个项目都没有时，这个胶囊是唯一能新建的地方，所以它得说「新建项目」，
+              而不是显示一句「还没有项目」让人以为这里只是状态。 */}
+          {active?.title ?? t('list.newProject')}
         </span>
         <svg className="proj-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <path d="M7 10l5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
@@ -78,7 +81,7 @@ export function ProjectMenu(props: {
       </button>
 
       {open ? (
-        <div className="proj-pop" role="menu">
+        <div className="proj-pop" role="dialog" aria-label={t('list.projects')}>
           <div className="proj-pop-head">
             <span className="list-title">{t('list.projects')}</span>
             <span className="list-tools">{projects.length}</span>
@@ -98,7 +101,6 @@ export function ProjectMenu(props: {
                   key={project.id}
                   type="button"
                   className="row"
-                  role="menuitem"
                   aria-current={project.id === activeId ? 'true' : undefined}
                   onClick={() => { onSelect(project.id); setOpen(false) }}
                 >
